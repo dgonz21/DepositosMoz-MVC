@@ -2,10 +2,15 @@ using DepositosMoz.Web.Models;
 using DepositosMoz.Web.Services;
 using DepositosMoz.Web.ViewModels;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 
 namespace DepositosMoz.Web.Controllers;
 
 [Route("Clientes")]
+
+/*Agregado nuevo*/
+[ApiExplorerSettings(IgnoreApi = true)]
+
 public class ClientesController : Controller
 {
     private readonly IClienteService _clienteService;

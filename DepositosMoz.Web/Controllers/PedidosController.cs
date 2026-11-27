@@ -4,10 +4,14 @@ using DepositosMoz.Web.Services;
 using DepositosMoz.Web.ViewModels;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.AspNetCore.Authorization;
 
 namespace DepositosMoz.Web.Controllers;
 
 [Route("Pedidos")]
+
+/*Agregado nuevo*/
+[ApiExplorerSettings(IgnoreApi = true)]
 public class PedidosController : Controller
 {
 private readonly IPedidoService _pedidoService;

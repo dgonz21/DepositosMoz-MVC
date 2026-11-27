@@ -5,7 +5,9 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace DepositosMoz.Web.Controllers;
 
+[ApiController]
 [Route("Productos")]
+[ApiExplorerSettings(IgnoreApi = true)]
 public class ProductosController : Controller
 {
     private readonly IProductoService _productoService;
@@ -114,8 +116,7 @@ public class ProductosController : Controller
         try
         {
             var actualizado =
-                await _productoService.ActualizarProductoAsync(
-                    producto);
+                await _productoService.ActualizarProductoAsync(producto);
 
             if (!actualizado)
             {

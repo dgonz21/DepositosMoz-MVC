@@ -1,9 +1,11 @@
 using DepositosMoz.Web.Models;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 
 namespace DepositosMoz.Web.Data;
 
-public class DepositosMozDbContext : DbContext
+public class DepositosMozDbContext : IdentityDbContext<IdentityUser>
 {
     public DepositosMozDbContext(
         DbContextOptions<DepositosMozDbContext> options)

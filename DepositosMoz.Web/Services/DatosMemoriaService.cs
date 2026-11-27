@@ -105,9 +105,11 @@ public void AgregarProducto(Producto producto)
     }
 
     producto.Nombre = producto.Nombre.Trim();
-    producto.Descripcion = producto.Descripcion?.Trim();
-
-    producto.Id = _siguienteProductoId++;
+        if (producto.Descripcion is not null)
+        {
+            producto.Descripcion = producto.Descripcion.Trim();
+        }
+        producto.Id = _siguienteProductoId++;
     _productos.Add(producto);
 }
 

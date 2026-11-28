@@ -11,6 +11,7 @@ namespace DepositosMoz.Web.Controllers;
 /*Agregado nuevo*/
 [ApiExplorerSettings(IgnoreApi = true)]
 
+[Authorize(AuthenticationSchemes = "MvcCookie", Policy = "PersonalAutorizado")]
 public class ClientesController : Controller
 {
     private readonly IClienteService _clienteService;
@@ -130,6 +131,7 @@ public class ClientesController : Controller
         return RedirectToAction(nameof(Index));
     }
 
+    [Authorize(Policy = "SoloAdministrador")]
     [HttpPost("Desactivar/{id:int}")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Desactivar(int id)

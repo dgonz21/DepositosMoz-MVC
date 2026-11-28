@@ -1,4 +1,4 @@
-﻿using DepositosMoz.Web.Models;
+using DepositosMoz.Web.Models;
 using DepositosMoz.Web.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
@@ -7,7 +7,7 @@ namespace DepositosMoz.Web.Controllers.Api;
 
 [ApiController]
 [Route("api/productos")]
-[Authorize]
+[Authorize(Policy = "PersonalAutorizado")]
 
 public class ProductosApiController : ControllerBase
 {
@@ -103,6 +103,7 @@ public class ProductosApiController : ControllerBase
         }
     }
 
+    [Authorize(Policy = "SoloAdministrador")]
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> Desactivar(int id)
     {

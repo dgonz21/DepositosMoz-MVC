@@ -1,0 +1,43 @@
+@model DepositosMoz.Web.DTOs.LoginDto
+
+@{
+    ViewData["Title"] = "Iniciar sesión";
+}
+
+<div class="row justify-content-center mt-5">
+    <div class="col-md-5">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h2 class="mb-4">Iniciar sesión</h2>
+
+                <form asp-controller="Cuenta"
+                      asp-action="Login" method="post">
+
+                    <div asp-validation-summary="All"
+                         class="text-danger"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="Email">Correo electrónico</label>
+                        <input asp-for="Email" type="email"
+                               class="form-control" required />
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Password">Contraseña</label>
+                        <input asp-for="Password" type="password"
+                               class="form-control" required />
+                    </div>
+
+                    <button class="btn btn-primary w-100"
+                            type="submit">
+                        Ingresar
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

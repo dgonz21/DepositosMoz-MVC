@@ -1,4 +1,4 @@
-﻿using DepositosMoz.Web.Models;
+using DepositosMoz.Web.Models;
 using DepositosMoz.Web.Services;
 using DepositosMoz.Web.ViewModels;
 using Microsoft.AspNetCore.Mvc;
@@ -9,7 +9,7 @@ namespace DepositosMoz.Web.Controllers.Api;
 
 [ApiController]
 [Route("api/pedidos")]
-[Authorize]
+[Authorize(Policy = "PersonalAutorizado")]
 public class PedidosApiController : ControllerBase
 {
     private readonly IPedidoService _pedidoService;

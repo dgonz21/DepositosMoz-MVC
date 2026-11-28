@@ -10,6 +10,7 @@ using Microsoft.OpenApi;
 using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
+IServiceProvider? appServices = null;
 
 // MVC
 builder.Services.AddControllersWithViews();
@@ -84,7 +85,23 @@ var jwtKey = builder.Configuration["Jwt:Key"]
         "La clave JWT no está configurada.");
 
 builder.Services
-    .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddAuthentication("MozAuth")
+    .AddPolicyScheme("MozAuth", "Autenticacion MOZ", options =>
+    {
+        options.ForwardDefaultSelector = context =>
+            context.Request.Path.StartsWithSegments("/api")
+                ? JwtBearerDefaults.AuthenticationScheme
+                : "MvcCookie";
+    })
+    .AddCookie("MvcCookie", options =>
+    {
+        options.LoginPath = "/Cuenta/Login";
+        options.AccessDeniedPath = "/Cuenta/Denegado";
+        options.Cookie.HttpOnly = true;
+        options.Cookie.SameSite = SameSiteMode.Lax;
+        options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+        options.ExpireTimeSpan = TimeSpan.FromHours(2);
+    })
     .AddJwtBearer(options =>
     {
         options.TokenValidationParameters =
@@ -107,9 +124,34 @@ builder.Services
             };
     });
 
-builder.Services.AddAuthorization();
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("SoloAdministrador", policy =>
+        policy.RequireRole("Administrador"));
+
+    options.AddPolicy("PersonalAutorizado", policy =>
+        policy.RequireRole("Administrador", "Empleado"));
+});
+
+builder.Services.AddProblemDetails();
+
+builder.Services.AddHealthChecks()
+    .AddCheck("base_datos", () =>
+    {
+        using var scope = appServices!.CreateScope();
+        var db = scope.ServiceProvider
+            .GetRequiredService<DepositosMozDbContext>();
+
+        return db.Database.CanConnect()
+            ? Microsoft.Extensions.Diagnostics.HealthChecks.HealthCheckResult.Healthy()
+            : Microsoft.Extensions.Diagnostics.HealthChecks.HealthCheckResult.Unhealthy();
+    });
+
+builder.Logging.AddConsole();
+builder.Logging.AddDebug();
 
 var app = builder.Build();
+appServices = app.Services;
 
 // Crear o actualizar la base de datos
 using (var scope = app.Services.CreateScope())
@@ -152,18 +194,104 @@ using (var scope = app.Services.CreateScope())
 }
 
 // Swagger
+using (var scope = app.Services.CreateScope())
+{
+    var usuarios = scope.ServiceProvider
+        .GetRequiredService<UserManager<IdentityUser>>();
+
+    var email = app.Configuration["Admin:Email"];
+    var password = app.Configuration["Admin:Password"];
+
+    if (!string.IsNullOrWhiteSpace(email) &&
+        !string.IsNullOrWhiteSpace(password))
+    {
+        var admin = await usuarios.FindByEmailAsync(email);
+
+        if (admin == null)
+        {
+            admin = new IdentityUser
+            {
+                UserName = email,
+                Email = email,
+                EmailConfirmed = true
+            };
+
+            var resultado = await usuarios.CreateAsync(admin, password);
+
+            if (!resultado.Succeeded)
+                throw new InvalidOperationException(
+                    "No fue posible crear el administrador.");
+
+            var rol = await usuarios.AddToRoleAsync(admin, "Administrador");
+
+            if (!rol.Succeeded)
+                throw new InvalidOperationException(
+                    "No fue posible asignar el rol administrativo.");
+        }
+        else if (!await usuarios.IsInRoleAsync(admin, "Administrador"))
+        {
+            throw new InvalidOperationException(
+                "La cuenta administrativa ya existe sin el rol requerido.");
+        }
+    }
+}
+
 app.UseSwagger();
 app.UseSwaggerUI();
 
 // Manejo de errores en producción
 if (!app.Environment.IsDevelopment())
 {
-    app.UseExceptionHandler("/Home/Error");
+
     app.UseHsts();
 }
 
 app.UseHttpsRedirection();
+app.UseExceptionHandler(errorApp =>
+{
+    errorApp.Run(async context =>
+    {
+        var error = context.Features.Get<
+            Microsoft.AspNetCore.Diagnostics.IExceptionHandlerFeature>();
+
+        app.Logger.LogError(error?.Error,
+            "Error procesando {Method} {Path}",
+            context.Request.Method,
+            context.Request.Path);
+
+        await Results.Problem(
+            title: "Error interno del servidor",
+            statusCode: 500
+        ).ExecuteAsync(context);
+    });
+});
+
+
+
 app.UseRouting();
+
+app.Use(async (context, next) =>
+{
+    var reloj = System.Diagnostics.Stopwatch.StartNew();
+
+    try
+    {
+        await next();
+    }
+    finally
+    {
+        reloj.Stop();
+
+        app.Logger.LogInformation(
+            "HTTP {Method} {Path} - {StatusCode} - {Elapsed} ms",
+            context.Request.Method,
+            context.Request.Path,
+            context.Response.StatusCode,
+            reloj.ElapsedMilliseconds);
+    }
+});
+
+
 
 // Seguridad
 app.UseAuthentication();
@@ -173,6 +301,8 @@ app.MapStaticAssets();
 
 // Controladores API
 app.MapControllers();
+app.MapHealthChecks("/health");
+
 
 // Controladores MVC
 app.MapControllerRoute(

@@ -1,5 +1,5 @@
-﻿<!DOCTYPE html>
-<html lang="en">
+<!DOCTYPE html>
+<html lang="es">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -47,6 +47,24 @@
     </a>
 </li>
 </ul>
+
+@if (User.Identity?.IsAuthenticated == true)
+{
+    <span class="navbar-text me-3">@User.Identity.Name</span>
+
+    <form asp-controller="Cuenta" asp-action="Logout" method="post">
+        <button class="btn btn-outline-danger" type="submit">
+            Cerrar sesión
+        </button>
+    </form>
+}
+else
+{
+    <a asp-controller="Cuenta" asp-action="Login"
+       class="btn btn-outline-primary">
+        Iniciar sesión
+    </a>
+}
                 </div>
             </div>
         </nav>
@@ -68,4 +86,3 @@
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>
-

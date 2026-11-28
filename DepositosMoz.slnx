@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="DepositosMoz.Tests/DepositosMoz.Tests.csproj" />
+  <Project Path="DepositosMoz.Web/DepositosMoz.Web.csproj" />
+</Solution>

@@ -1,13 +1,18 @@
-﻿using DepositosMoz.Web.DTOs;
+using DepositosMoz.Web.DTOs;
 using DepositosMoz.Web.Models;
 using DepositosMoz.Web.Services;
 using DepositosMoz.Web.ViewModels;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.AspNetCore.Authorization;
 
 namespace DepositosMoz.Web.Controllers;
 
 [Route("Pedidos")]
+
+/*Agregado nuevo*/
+[ApiExplorerSettings(IgnoreApi = true)]
+[Authorize(AuthenticationSchemes = "MvcCookie", Policy = "PersonalAutorizado")]
 public class PedidosController : Controller
 {
 private readonly IPedidoService _pedidoService;
@@ -56,7 +61,7 @@ public async Task<IActionResult> Index()
 
     return View(resumenPedidos);
 }
-    
+
         [HttpGet("Crear")]
         public async Task<IActionResult> Crear()
         {

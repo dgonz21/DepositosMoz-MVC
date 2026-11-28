@@ -2,10 +2,16 @@ using DepositosMoz.Web.Models;
 using DepositosMoz.Web.Services;
 using DepositosMoz.Web.ViewModels;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 
 namespace DepositosMoz.Web.Controllers;
 
 [Route("Clientes")]
+
+/*Agregado nuevo*/
+[ApiExplorerSettings(IgnoreApi = true)]
+
+[Authorize(AuthenticationSchemes = "MvcCookie", Policy = "PersonalAutorizado")]
 public class ClientesController : Controller
 {
     private readonly IClienteService _clienteService;
@@ -125,6 +131,7 @@ public class ClientesController : Controller
         return RedirectToAction(nameof(Index));
     }
 
+    [Authorize(Policy = "SoloAdministrador")]
     [HttpPost("Desactivar/{id:int}")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Desactivar(int id)

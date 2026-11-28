@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using DepositosMoz.Web.Models;
 using DepositosMoz.Web.Services;
 using DepositosMoz.Web.ViewModels;
@@ -6,6 +7,8 @@ using Microsoft.AspNetCore.Mvc;
 namespace DepositosMoz.Web.Controllers;
 
 [Route("Productos")]
+[ApiExplorerSettings(IgnoreApi = true)]
+[Authorize(AuthenticationSchemes = "MvcCookie", Policy = "PersonalAutorizado")]
 public class ProductosController : Controller
 {
     private readonly IProductoService _productoService;
@@ -114,8 +117,7 @@ public class ProductosController : Controller
         try
         {
             var actualizado =
-                await _productoService.ActualizarProductoAsync(
-                    producto);
+                await _productoService.ActualizarProductoAsync(producto);
 
             if (!actualizado)
             {
@@ -134,6 +136,7 @@ public class ProductosController : Controller
         return RedirectToAction(nameof(Index));
     }
 
+    [Authorize(Policy = "SoloAdministrador")]
     [HttpPost("Desactivar/{id:int}")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Desactivar(int id)

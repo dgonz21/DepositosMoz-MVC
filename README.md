@@ -181,3 +181,32 @@ https://github.com/dgonz21/DepositosMoz-MVC
 ## Historial de contribuciones
 
 https://github.com/dgonz21/DepositosMoz-MVC/commits/main/
+
+## Despliegue final en IIS
+
+La aplicacion fue publicada en configuracion Release y desplegada
+localmente en Microsoft IIS 10.0 con ASP.NET Core Hosting Bundle.
+
+- Entorno: Production.
+- Base de datos: SQL Server Express.
+- Servidor web: IIS 10.0.
+- Autenticacion: ASP.NET Identity y JWT.
+- HTTP: puerto 7085.
+- HTTPS: puerto 7444.
+- Certificado autofirmado de confianza local.
+
+### Resultados de validacion
+
+| Prueba | Resultado |
+|---|---|
+| Health Check | 200 Healthy |
+| Pagina principal | 200 OK |
+| API sin autenticacion | 401 Unauthorized |
+| Swagger | 200 OK |
+| Inicio de sesion | Exitoso |
+| Clientes, productos y pedidos | Operativos |
+| Pruebas automatizadas previas | 25 aprobadas |
+
+El despliegue corresponde a un entorno academico local.
+Las claves JWT y credenciales se mantienen fuera del repositorio.
+
